@@ -1,0 +1,470 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Umoja Wetu - Payment Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== HEADER SECTION ===== */
+    .report-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+        border-radius: 0 0 50px 50px;
+    }
+
+    /* ===== STATISTICS CARDS ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+    }
+    
+    .stat-icon i {
+        font-size: 24px;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .stat-total { background: #e3f2fd; color: #1976d2; }
+    .stat-completed { background: #e8f5e9; color: #388e3c; }
+    .stat-pending { background: #fff3e0; color: #f57c00; }
+    .stat-refund { background: #ffebee; color: #d32f2f; }
+    
+    /* ===== FILTERS ===== */
+    .filter-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    /* ===== REFERENCE BADGES ===== */
+    .reference-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .badge-sponsor { background: #4a6fa5; color: white; }
+    .badge-organiser { background: #6b4e71; color: white; }
+    .badge-member { background: #4caf50; color: white; }
+    .badge-volunteer { background: #ff9800; color: white; }
+    .badge-general { background: #17a2b8; color: white; }  /* Added for Non Member */
+    
+    /* ===== BUTTONS ===== */
+    .export-btn {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .export-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+    }
+    
+    /* ===== TABLES ===== */
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        overflow-x: auto;
+    }
+    
+    .table th {
+        background: #f8f9fa;
+        color: #1e3c72;
+        font-weight: 600;
+    }
+    
+    /* ===== STATUS BADGES ===== */
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-failed { background: #f8d7da; color: #721c24; }
+    .status-refunded { background: #e2d1f9; color: #5a3e85; }
+    
+    /* ===== CHARTS ===== */
+    .chart-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        height: 300px;
+    }
+    
+    /* ===== PRINT STYLES ===== */
+    .print-friendly {
+        display: none;
+    }
+    
+    @media print {
+        .no-print, .filter-card, .export-btn, .btn {
+            display: none;
+        }
+        .print-friendly {
+            display: block;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="report-header no-print">
+    <div class="container text-center">
+        <i class="fas fa-chart-pie fa-4x mb-3"></i>
+        <h1 class="display-4">Payment Reports</h1>
+        <p class="lead">View and analyze all payment data</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <!-- Filter Section -->
+    <div class="filter-card no-print">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Start Date</label>
+                <input type="date" name="start_date" class="form-control" value="{{ filters.start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">End Date</label>
+                <input type="date" name="end_date" class="form-control" value="{{ filters.end_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Reference Type</label>
+                <select name="reference_type" class="form-control">
+                    <option value="">All Types</option>
+                    {% for type, label in REFERENCE_TYPES %}
+                    <option value="{{ type }}" {% if filters.reference_type == type %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-control">
+                    <option value="">All Status</option>
+                    <option value="completed" {% if filters.status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="failed" {% if filters.status == 'failed' %}selected{% endif %}>Failed</option>
+                    <option value="refunded" {% if filters.status == 'refunded' %}selected{% endif %}>Refunded</option>
+                </select>
+            </div>
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-filter me-2"></i>Apply Filters
+                </button>
+                <a href="{% url 'payments:payment_reports' %}" class="btn btn-secondary me-2">
+                    <i class="fas fa-undo me-2"></i>Reset
+                </a>
+                <a href="{% url 'payments:export_csv' %}?{{ request.GET.urlencode }}" class="export-btn">
+                    <i class="fas fa-file-csv me-2"></i>Export to CSV
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon stat-total">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <div class="stat-value">£{{ total_amount|floatformat:2 }}</div>
+            <div class="stat-label">Total Payment Volume</div>
+            <small class="text-muted">{{ total_payments }} transactions</small>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon stat-completed">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-value">£{{ completed_amount|floatformat:2 }}</div>
+            <div class="stat-label">Completed Payments</div>
+            <small class="text-muted">{{ completed_payments }} successful</small>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon stat-pending">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-value">{{ pending_payments }}</div>
+            <div class="stat-label">Pending Payments</div>
+            <small class="text-muted">Awaiting processing</small>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #e8eaf6; color: #3f51b5;">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value">{{ reference_breakdown|length }}</div>
+            <div class="stat-label">Active Reference Types</div>
+            <small class="text-muted">With payments</small>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="chart-container">
+                <canvas id="referenceChart"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reference Type Breakdown Table -->
+    <div class="table-container mb-4">
+        <h5 class="mb-3">Breakdown by Reference Type</h5>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Reference Type</th>
+                    <th>Transaction Count</th>
+                    <th>Total Amount</th>
+                    <th>Average Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ref in reference_breakdown %}
+                <tr>
+                    <td>
+                        <span class="reference-badge 
+                            {% if ref.type == 'sponsor' %}badge-sponsor
+                            {% elif ref.type == 'wawakilishi' %}badge-organiser
+                            {% elif ref.type == 'member' %}badge-member
+                            {% elif ref.type == 'volunteer' %}badge-volunteer
+                            {% elif ref.type == 'general' %}badge-general
+                            {% else %}badge-general{% endif %}">
+                            {% if ref.type == 'wawakilishi' %}
+                                Organiser (AGW26)
+                            {% elif ref.type == 'general' %}
+                                Non Member
+                            {% else %}
+                                {{ ref.label }}
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>{{ ref.count }}</td>
+                    <td>£{{ ref.amount|floatformat:2 }}</td>
+                    <td>£{{ ref.average|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">No data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Recent Payments Table -->
+    <div class="table-container">
+        <h5 class="mb-3">Recent Payments</h5>
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Transaction ID</th>
+                    <th>Payer</th>
+                    <th>Reference</th>
+                    <th>Member</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in recent_payments %}
+                <tr>
+                    <td>{{ payment.created_at|date:"Y-m-d H:i" }}</td>
+                    <td><code>{{ payment.transaction_id|truncatechars:12 }}</code></td>
+                    <td>{{ payment.payer_name }}</td>
+                    <td>
+                        <span class="reference-badge 
+                            {% if payment.reference_type == 'sponsor' %}badge-sponsor
+                            {% elif payment.reference_type == 'wawakilishi' %}badge-organiser
+                            {% elif payment.reference_type == 'member' %}badge-member
+                            {% elif payment.reference_type == 'volunteer' %}badge-volunteer
+                            {% elif payment.reference_type == 'general' %}badge-general
+                            {% else %}badge-general{% endif %}">
+                            {% if payment.reference_type == 'wawakilishi' %}
+                                Organiser (AGW26)
+                            {% elif payment.reference_type == 'general' %}
+                                Non Member
+                            {% else %}
+                                {{ payment.get_reference_type_display }}
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        {% if payment.member_registration %}
+                            {{ payment.member_registration }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td><strong>£{{ payment.amount|floatformat:2 }}</strong></td>
+                    <td>
+                        <span class="status-badge status-{{ payment.status }}">
+                            {{ payment.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No payments found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Reference Type Chart
+    const refCtx = document.getElementById('referenceChart').getContext('2d');
+    
+    // Transform labels for display
+    const labels = [{% for ref in reference_breakdown %}'{{ ref.label }}',{% endfor %}].map(label => {
+        if (label === 'Wawakilishi (AGW26)') return 'Organiser (AGW26)';
+        if (label === 'General Public') return 'Non Member';
+        return label;
+    });
+    
+    // Prepare data and colors
+    const data = [{% for ref in reference_breakdown %}{{ ref.amount }},{% endfor %}];
+    const backgroundColors = [
+        'rgba(74, 111, 165, 0.8)',   // sponsor
+        'rgba(107, 78, 113, 0.8)',   // organiser
+        'rgba(76, 175, 80, 0.8)',    // member
+        'rgba(255, 152, 0, 0.8)',    // volunteer
+        'rgba(23, 162, 184, 0.8)',   // general (non member)
+    ];
+    
+    const refData = {
+        labels: labels,
+        datasets: [{
+            label: 'Amount by Reference Type',
+            data: data,
+            backgroundColor: backgroundColors.slice(0, data.length),
+            borderWidth: 1
+        }]
+    };
+    
+    new Chart(refCtx, {
+        type: 'doughnut',
+        data: refData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Payments by Reference Type'
+                }
+            }
+        }
+    });
+
+    // Monthly Chart
+    const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+    const monthlyData = {
+        labels: [{% for month in monthly_data %}'{{ month.month }}',{% endfor %}],
+        datasets: [{
+            label: 'Monthly Payment Volume',
+            data: [{% for month in monthly_data %}{{ month.total }},{% endfor %}],
+            backgroundColor: 'rgba(30, 60, 114, 0.6)',
+            borderColor: '#1e3c72',
+            borderWidth: 2,
+            tension: 0.4
+        }]
+    };
+    
+    new Chart(monthlyCtx, {
+        type: 'line',
+        data: monthlyData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Monthly Payment Trend (Last 6 Months)'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '£' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

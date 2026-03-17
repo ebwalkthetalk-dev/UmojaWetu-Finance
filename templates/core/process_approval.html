@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Review Request{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-clipboard-check me-2"></i>
+                    Review Request #{{ approval.request.request_number }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Request Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Request Details</h6>
+                        <p>
+                            <strong>Title:</strong> {{ approval.request.title }}<br>
+                            <strong>Type:</strong> {{ approval.request.get_request_type_display }}<br>
+                            <strong>Category:</strong> {{ approval.request.get_category_display }}<br>
+                            <strong>Amount:</strong> £{{ approval.request.amount|floatformat:2 }}<br>
+                            <strong>Priority:</strong> 
+                            <span class="badge bg-{% if approval.request.priority == 'urgent' %}danger{% elif approval.request.priority == 'high' %}warning{% else %}info{% endif %}">
+                                {{ approval.request.get_priority_display }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Requester Information</h6>
+                        <p>
+                            <strong>Name:</strong> {{ approval.request.requester_name }}<br>
+                            <strong>Email:</strong> {{ approval.request.requester_email }}<br>
+                            <strong>Phone:</strong> {{ approval.request.requester_phone|default:"Not provided" }}<br>
+                            <strong>Submitted:</strong> {{ approval.request.created_at|date:"M d, Y H:i" }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <h6 class="text-muted">Description</h6>
+                    <div class="p-3 bg-light rounded">
+                        {{ approval.request.description|linebreaks }}
+                    </div>
+                </div>
+
+                <!-- Receipt -->
+                {% if approval.request.receipt %}
+                <div class="mb-4">
+                    <h6 class="text-muted">Receipt</h6>
+                    <a href="{{ approval.request.receipt.url }}" target="_blank" class="btn btn-outline-primary">
+                        <i class="fas fa-file-pdf me-2"></i>View Receipt
+                    </a>
+                </div>
+                {% endif %}
+
+                <!-- Approval Form -->
+                <div class="border-top pt-4">
+                    <h5 class="mb-3">Your Decision</h5>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'core:approver_dashboard' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Decision
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

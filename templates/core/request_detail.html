@@ -1,0 +1,476 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Request {{ request.request_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Floating back button for better navigation */
+    .floating-back-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 1000;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .floating-back-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    .floating-back-btn i {
+        font-size: 24px;
+    }
+
+    /* Smooth scrolling for anchor links */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Loading spinner for form submission */
+    .spinner-border {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        vertical-align: text-bottom;
+        border: 0.2em solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spinner-border .75s linear infinite;
+    }
+
+    @keyframes spinner-border {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Toast notification styles */
+    .toast-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        min-width: 250px;
+        padding: 15px 20px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        z-index: 9999;
+        display: none;
+        animation: slideIn 0.3s ease;
+    }
+
+    .toast-notification.success {
+        border-left: 4px solid #28a745;
+    }
+
+    .toast-notification.error {
+        border-left: 4px solid #dc3545;
+    }
+
+    .toast-notification.info {
+        border-left: 4px solid #17a2b8;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2>
+            <i class="fas fa-file-invoice me-2"></i>Request Details
+        </h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <button id="backButton" class="btn btn-secondary me-2">
+            <i class="fas fa-arrow-left me-2"></i>Go Back
+        </button>
+        <a href="{% url 'core:my_requests' %}" class="btn btn-outline-primary">
+            <i class="fas fa-list me-2"></i>All Requests
+        </a>
+    </div>
+</div>
+
+<!-- Toast notification container -->
+<div id="toast" class="toast-notification">
+    <span id="toast-message"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Main Request Details -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>{{ request.title }}
+                </h5>
+                <span class="badge bg-light text-dark">{{ request.request_number }}</span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Status:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        {% if request.status == 'submitted' %}
+                            <span class="badge bg-warning">Submitted</span>
+                        {% elif request.status == 'level1_approved' %}
+                            <span class="badge bg-info">Level 1 Approved</span>
+                        {% elif request.status == 'level2_approved' %}
+                            <span class="badge bg-info">Level 2 Approved</span>
+                        {% elif request.status == 'level3_approved' %}
+                            <span class="badge bg-info">Level 3 Approved</span>
+                        {% elif request.status == 'level4_approved' %}
+                            <span class="badge bg-info">Level 4 Approved</span>
+                        {% elif request.status == 'level5_approved' %}
+                            <span class="badge bg-info">Level 5 Approved</span>
+                        {% elif request.status == 'approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif request.status == 'rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% elif request.status == 'paid' %}
+                            <span class="badge bg-secondary">Paid</span>
+                        {% else %}
+                            <span class="badge bg-light text-dark">{{ request.get_status_display }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Type:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        {{ request.get_request_type_display }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Amount:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        <h4 class="text-primary">{{ request.currency }} {{ request.amount|floatformat:2 }}</h4>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Category:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        {{ request.get_category_display }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Description:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        {{ request.description|linebreaks }}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Requester:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        {{ request.requester_name }}<br>
+                        <small class="text-muted">{{ request.requester_email }}</small><br>
+                        <small class="text-muted">{{ request.requester_phone }}</small>
+                    </div>
+                </div>
+
+                {% if request.receipt %}
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Receipt:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        <a href="{{ request.receipt.url }}" target="_blank" class="btn btn-sm btn-outline-primary" id="viewReceiptBtn">
+                            <i class="fas fa-file-pdf me-2"></i>View Receipt
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>Submitted:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        {{ request.created_at|date:"F d, Y H:i" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approval Timeline -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Approval Timeline
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if approvals %}
+                    <div class="timeline">
+                        {% for approval in approvals %}
+                            <div class="row mb-3">
+                                <div class="col-md-2 text-muted">
+                                    Level {{ approval.level }}
+                                </div>
+                                <div class="col-md-10">
+                                    <div class="d-flex align-items-center">
+                                        {% if approval.status == 'approved' %}
+                                            <span class="badge bg-success me-2">Approved</span>
+                                        {% elif approval.status == 'rejected' %}
+                                            <span class="badge bg-danger me-2">Rejected</span>
+                                        {% else %}
+                                            <span class="badge bg-warning me-2">Pending</span>
+                                        {% endif %}
+                                        
+                                        <span>
+                                            {% if approval.approver %}
+                                                by {{ approval.approver.get_full_name|default:approval.approver.username }}
+                                            {% endif %}
+                                        </span>
+                                        
+                                        {% if approval.action_taken_at %}
+                                            <small class="text-muted ms-2">
+                                                on {{ approval.action_taken_at|date:"M d, Y H:i" }}
+                                            </small>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    {% if approval.comments %}
+                                        <div class="mt-2 p-2 bg-light rounded">
+                                            <i class="fas fa-quote-left text-muted me-1"></i>
+                                            {{ approval.comments }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No approvals yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Comments Section -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-comments me-2"></i>Comments
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if comments %}
+                    {% for comment in comments %}
+                        <div class="mb-3 pb-3 border-bottom">
+                            <div class="d-flex justify-content-between">
+                                <strong>
+                                    {% if comment.user %}
+                                        {{ comment.user.get_full_name|default:comment.user.username }}
+                                    {% else %}
+                                        System
+                                    {% endif %}
+                                </strong>
+                                <small class="text-muted">{{ comment.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                            <p class="mb-1">{{ comment.comment }}</p>
+                            {% if comment.is_internal %}
+                                <span class="badge bg-warning text-dark">Internal</span>
+                            {% endif %}
+                            {% if comment.attachment %}
+                                <a href="{{ comment.attachment.url }}" class="btn btn-sm btn-link" target="_blank">
+                                    <i class="fas fa-paperclip me-1"></i>Attachment
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No comments yet.</p>
+                {% endif %}
+
+                <!-- Add Comment Form -->
+                <form method="post" enctype="multipart/form-data" class="mt-3" id="commentForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="add_comment" value="1">
+                    {{ comment_form|crispy }}
+                    <button type="submit" class="btn btn-primary btn-sm w-100" id="submitCommentBtn">
+                        <i class="fas fa-paper-plane me-2"></i>Add Comment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Back Button -->
+<button id="floatingBackBtn" class="floating-back-btn" title="Go back">
+    <i class="fas fa-arrow-left"></i>
+</button>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ============================================
+// STEP 1: Wait for page to load
+// ============================================
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // ========================================
+    // STEP 2: Back Button Functionality
+    // ========================================
+    const backButton = document.getElementById('backButton');
+    const floatingBackBtn = document.getElementById('floatingBackBtn');
+    
+    function handleBackButton(event) {
+        event.preventDefault();
+        
+        // Check if there's a previous page in history
+        if (document.referrer) {
+            // User came from another page - go back to it
+            window.history.back();
+            console.log('Going back to: ' + document.referrer);
+        } else {
+            // No history - go to My Requests
+            console.log('No history, redirecting to My Requests');
+            window.location.href = "{% url 'core:my_requests' %}";
+        }
+    }
+    
+    // Add click handlers to both back buttons
+    if (backButton) {
+        backButton.addEventListener('click', handleBackButton);
+    }
+    
+    if (floatingBackBtn) {
+        floatingBackBtn.addEventListener('click', handleBackButton);
+    }
+    
+    // ========================================
+    // STEP 3: Keyboard Shortcut (Alt + Left Arrow)
+    // ========================================
+    document.addEventListener('keydown', function(event) {
+        // Check if Alt key and Left Arrow are pressed
+        if (event.altKey && event.key === 'ArrowLeft') {
+            event.preventDefault();
+            
+            if (document.referrer) {
+                window.history.back();
+            } else {
+                window.location.href = "{% url 'core:my_requests' %}";
+            }
+        }
+    });
+    
+    // ========================================
+    // STEP 4: Comment Form Submission
+    // ========================================
+    const commentForm = document.getElementById('commentForm');
+    const submitBtn = document.getElementById('submitCommentBtn');
+    
+    if (commentForm) {
+        commentForm.addEventListener('submit', function(e) {
+            // Prevent double submission
+            if (submitBtn.disabled) {
+                e.preventDefault();
+                return;
+            }
+            
+            // Disable button and show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Adding...';
+        });
+    }
+    
+    // ========================================
+    // STEP 5: Receipt View Enhancement
+    // ========================================
+    const viewReceiptBtn = document.getElementById('viewReceiptBtn');
+    
+    if (viewReceiptBtn) {
+        viewReceiptBtn.addEventListener('click', function(e) {
+            // Store current page in session storage for return navigation
+            sessionStorage.setItem('returnToRequest', window.location.href);
+            console.log('Stored return URL: ' + window.location.href);
+        });
+    }
+    
+    // ========================================
+    // STEP 6: Check if returning from receipt view
+    // ========================================
+    const returnUrl = sessionStorage.getItem('returnToRequest');
+    if (returnUrl && document.referrer.includes('receipt')) {
+        // Show a toast notification that user can return
+        showToast('Returned from receipt view', 'info');
+        // Clear the stored URL
+        sessionStorage.removeItem('returnToRequest');
+    }
+    
+    // ========================================
+    // STEP 7: Toast Notification Helper
+    // ========================================
+    function showToast(message, type = 'info') {
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        
+        if (toast && toastMessage) {
+            toastMessage.textContent = message;
+            toast.className = 'toast-notification ' + type;
+            toast.style.display = 'block';
+            
+            // Auto hide after 3 seconds
+            setTimeout(function() {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+    }
+    
+    // ========================================
+    // STEP 8: Smooth scroll to top when clicking floating button
+    // ========================================
+    if (floatingBackBtn) {
+        // Double-click on floating button scrolls to top
+        floatingBackBtn.addEventListener('dblclick', function(e) {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
+    
+    console.log('Request detail page initialized successfully');
+});
+</script>
+{% endblock %}

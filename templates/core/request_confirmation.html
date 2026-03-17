@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Submitted{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white text-center py-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-check-circle me-2"></i>Request Submitted Successfully
+                </h4>
+            </div>
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-file-invoice fa-4x text-success mb-4"></i>
+                
+                <h3 class="mb-3">Request #{{ request.request_number }}</h3>
+                
+                <p class="lead mb-4">
+                    Thank you for submitting your request. It has been received and is pending review.
+                </p>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Save this request number</strong> for future reference.
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Amount</h6>
+                                <p class="h5">{{ request.currency }} {{ request.amount|floatformat:2 }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Status</h6>
+                                <p class="h5">{{ request.get_status_display }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'core:submit_request' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Submit Another Request
+                    </a>
+                    <a href="{% url 'public:home' %}" class="btn btn-secondary">
+                        <i class="fas fa-home me-2"></i>Return Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

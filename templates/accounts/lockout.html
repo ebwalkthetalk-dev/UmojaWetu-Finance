@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Locked{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white text-center py-4">
+                    <i class="fas fa-lock fa-4x mb-3"></i>
+                    <h2>Account Temporarily Locked</h2>
+                </div>
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    </div>
+                    <p class="lead mb-4">Too many failed login attempts.</p>
+                    <p class="text-muted mb-4">Your account has been locked for <strong>1 hour</strong> for security reasons.</p>
+                    <p class="text-muted mb-4">Please try again later or contact support.</p>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'login' %}" class="btn btn-danger btn-lg">
+                            <i class="fas fa-redo me-2"></i>Try Again
+                        </a>
+                        <a href="{% url 'public:home' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-home me-2"></i>Return Home
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer bg-light text-muted text-center py-3">
+                    <small>If you believe this is an error, please contact support</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

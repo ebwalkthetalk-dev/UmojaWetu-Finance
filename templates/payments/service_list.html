@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Umoja Wetu Payments Options{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 60px 0;
+        margin-bottom: 40px;
+        border-radius: 0 0 50px 50px;
+    }
+    
+    .hero-section h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+    
+    .service-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+        overflow: hidden;
+    }
+    
+    .service-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .service-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 30px 20px;
+        text-align: center;
+    }
+    
+    .service-header i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+    
+    .service-body {
+        padding: 30px 20px;
+    }
+    
+    .price-tag {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1e3c72;
+        margin: 20px 0;
+    }
+    
+    .custom-amount-badge {
+        background: #ff6b6b;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        display: inline-block;
+        margin-bottom: 15px;
+    }
+    
+    .btn-service {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-service:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(30, 60, 114, 0.4);
+    }
+    
+    .donation-card .service-header {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+    }
+    
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 40px 20px;
+        }
+        
+        .hero-section h1 {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container text-center">
+        <i class="fas fa-hand-holding-heart fa-4x mb-4"></i>
+        <h1 class="display-4 mb-3">Umoja Wetu Payments Options</h1>
+        <p class="lead mb-0">Choose how you'd like to support our community</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <!-- Donation Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">Make a Donation</h2>
+            <p class="text-center text-muted mb-5">Support our community initiatives with any amount</p>
+        </div>
+        <div class="col-md-8 mx-auto">
+            <div class="service-card donation-card">
+                <div class="service-header">
+                    <i class="fas fa-heart"></i>
+                    <h3>General Donation</h3>
+                </div>
+                <div class="service-body bg-white">
+                    <div class="text-center">
+                        <div class="custom-amount-badge">
+                            <i class="fas fa-pencil-alt me-2"></i>Custom Amount
+                        </div>
+                        <p class="text-muted mb-4">Every contribution helps us make a difference in our community.</p>
+                        <a href="{% url 'payments:donation' %}" class="btn-service btn">
+                            <i class="fas fa-heart me-2"></i>Donate Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Section -->
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-4">Pay for Services</h2>
+            <p class="text-center text-muted mb-5">Select a service to make a payment</p>
+        </div>
+
+        {% for service in services %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="service-card">
+                <div class="service-header">
+                    {% if service.service_type == 'membership' %}
+                        <i class="fas fa-id-card"></i>
+                    {% elif service.service_type == 'event_ticket' %}
+                        <i class="fas fa-ticket-alt"></i>
+                    {% elif service.service_type == 'service_fee' %}
+                        <i class="fas fa-cog"></i>
+                    {% else %}
+                        <i class="fas fa-credit-card"></i>
+                    {% endif %}
+                    <h4 class="mt-3">{{ service.name }}</h4>
+                </div>
+                <div class="service-body">
+                    <p class="text-muted">{{ service.description|truncatechars:100 }}</p>
+                    
+                    <div class="text-center">
+                        {% if service.is_custom_amount %}
+                            <div class="custom-amount-badge">
+                                <i class="fas fa-pencil-alt me-2"></i>Custom Amount
+                            </div>
+                        {% else %}
+                            <div class="price-tag">£{{ service.price|floatformat:2 }}</div>
+                        {% endif %}
+                        
+                        <a href="{% url 'payments:service_detail' service.id %}" class="btn-service btn mt-3">
+                            <i class="fas fa-arrow-right me-2"></i>Pay Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center p-5">
+                <i class="fas fa-info-circle fa-3x mb-3"></i>
+                <h4>No Services Available</h4>
+                <p class="mb-0">Please check back later for available payment options.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

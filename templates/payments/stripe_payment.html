@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Umoja Wetu - Secure Payment{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-container {
+        max-width: 600px;
+        margin: 50px auto;
+    }
+    
+    .payment-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .payment-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+    
+    .payment-header i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+    
+    .payment-body {
+        padding: 40px;
+    }
+    
+    .amount-display {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .amount-display .label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .amount-display .value {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #1e3c72;
+        line-height: 1.2;
+    }
+    
+    /* Test Mode Notice */
+    .test-mode-notice {
+        background: #e7f3ff;
+        border: 2px dashed #1e3c72;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 25px;
+        text-align: center;
+    }
+    
+    .test-mode-notice i {
+        color: #1e3c72;
+        margin-right: 8px;
+    }
+    
+    .test-mode-notice code {
+        background: #d4e6ff;
+        padding: 3px 8px;
+        border-radius: 5px;
+        color: #1e3c72;
+        font-weight: 600;
+    }
+    
+    /* Test Card Info */
+    .test-card-info {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 25px 0;
+        border-left: 4px solid #1e3c72;
+    }
+    
+    .test-card-info h6 {
+        color: #1e3c72;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+    
+    .test-card-info p {
+        margin-bottom: 8px;
+    }
+    
+    .test-card-info code {
+        background: #e9ecef;
+        padding: 3px 8px;
+        border-radius: 5px;
+        color: #1e3c72;
+        font-weight: 600;
+    }
+    
+    .test-card-info small {
+        color: #6c757d;
+        font-style: italic;
+    }
+    
+    #payment-element {
+        margin-bottom: 24px;
+    }
+    
+    .payment-button {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        width: 100%;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .payment-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(30, 60, 114, 0.3);
+    }
+    
+    .payment-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    
+    #payment-message {
+        color: #dc3545;
+        font-size: 0.9rem;
+        margin-top: 10px;
+        text-align: center;
+        display: none;
+    }
+    
+    .secure-badge {
+        text-align: center;
+        margin-top: 20px;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    .secure-badge i {
+        color: #28a745;
+        margin-right: 5px;
+    }
+    
+    .payment-methods {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .payment-methods i {
+        font-size: 2rem;
+    }
+    
+    .payment-methods .fa-cc-visa { color: #1a1f71; }
+    .payment-methods .fa-cc-mastercard { color: #eb001b; }
+    .payment-methods .fa-cc-amex { color: #2e77bb; }
+    .payment-methods .fa-cc-paypal { color: #003087; }
+    
+    .spinner {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid rgba(255,255,255,.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        animation: spin 1s ease-in-out infinite;
+        margin-right: 8px;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container payment-container">
+    <div class="payment-card">
+        <div class="payment-header">
+            <i class="fas fa-lock"></i>
+            <h2>Umoja Wetu Secure Payment</h2>
+            <p class="mb-0">Your payment information is encrypted and secure</p>
+        </div>
+        
+        <div class="payment-body">
+            <!-- Test Mode Notice -->
+            <div class="test-mode-notice">
+                <i class="fas fa-flask"></i>
+                <strong>Test Mode:</strong> Use card <code>4242 4242 4242 4242</code> with any future date and CVC
+            </div>
+            
+            <div class="amount-display">
+                <div class="label">Payment Amount</div>
+                <div class="value">£{{ amount|floatformat:2 }}</div>
+            </div>
+            
+            <form id="payment-form" method="post">
+                {% csrf_token %}
+                <div id="payment-element"></div>
+                
+                <button id="submit" class="payment-button">
+                    <span id="button-text">Complete Payment</span>
+                </button>
+                
+                <div id="payment-message"></div>
+            </form>
+            
+            <!-- Test Card Information -->
+            <div class="test-card-info">
+                <h6><i class="fas fa-credit-card me-2"></i>Test Card Details</h6>
+                <p><strong>Card Number:</strong> <code>4242 4242 4242 4242</code></p>
+                <p><strong>Expiry:</strong> <code>12/34</code> (any future date)</p>
+                <p><strong>CVC:</strong> <code>123</code> (any 3 digits)</p>
+                <p><small>This is a test card - no real money will be charged</small></p>
+            </div>
+            
+            <div class="secure-badge">
+                <i class="fas fa-shield-alt"></i> 
+                256-bit SSL Secure Payment
+            </div>
+            
+            <div class="payment-methods">
+                <i class="fab fa-cc-visa"></i>
+                <i class="fab fa-cc-mastercard"></i>
+                <i class="fab fa-cc-amex"></i>
+                <i class="fab fa-cc-paypal"></i>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a href="{% url 'payments:service_list' %}" class="text-muted small">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Umoja Wetu Payments Options
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    // Initialize Stripe
+    const stripe = Stripe('{{ stripe_publishable_key }}');
+    const clientSecret = '{{ client_secret }}';
+    
+    // Check if we have the client secret
+    if (!clientSecret) {
+        document.getElementById('payment-message').textContent = 'Payment session expired. Please go back and try again.';
+        document.getElementById('payment-message').style.display = 'block';
+    } else {
+        // Set up Stripe Elements
+        const elements = stripe.elements({ clientSecret });
+        
+        // Create and mount the Payment Element
+        const paymentElement = elements.create('payment');
+        paymentElement.mount('#payment-element');
+        
+        // Handle form submission
+        const form = document.getElementById('payment-form');
+        const submitButton = document.getElementById('submit');
+        const buttonText = document.getElementById('button-text');
+        
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            
+            // Disable button and show loading
+            submitButton.disabled = true;
+            buttonText.innerHTML = '<span class="spinner"></span> Processing...';
+            
+            // Confirm the payment
+            const { error } = await stripe.confirmPayment({
+                elements,
+                confirmParams: {
+                    return_url: '{{ request.scheme }}://{{ request.get_host }}{% url "payments:payment_success" %}',
+                },
+            });
+            
+            if (error) {
+                // Show error message
+                const messageDiv = document.getElementById('payment-message');
+                messageDiv.textContent = error.message;
+                messageDiv.style.display = 'block';
+                
+                // Re-enable the button
+                submitButton.disabled = false;
+                buttonText.innerHTML = 'Complete Payment';
+            }
+            // If successful, Stripe will redirect to the return_url
+        });
+    }
+</script>
+{% endblock %}

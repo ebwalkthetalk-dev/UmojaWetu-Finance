@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Tickets{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tickets-hero {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 60px 0;
+        margin-bottom: 40px;
+        border-radius: 0 0 50px 50px;
+    }
+    
+    .ticket-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+        margin-bottom: 30px;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .ticket-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    
+    .ticket-header {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .ticket-body {
+        padding: 30px;
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .ticket-qr {
+        flex: 0 0 150px;
+        text-align: center;
+    }
+    
+    .ticket-qr img {
+        width: 150px;
+        height: 150px;
+        border: 3px solid #1e3c72;
+        border-radius: 10px;
+        padding: 5px;
+    }
+    
+    .ticket-info {
+        flex: 1;
+    }
+    
+    .ticket-event {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e3c72;
+        margin-bottom: 10px;
+    }
+    
+    .ticket-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+    }
+    
+    .detail-item {
+        background: #f8f9fa;
+        padding: 10px 15px;
+        border-radius: 10px;
+    }
+    
+    .detail-label {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 5px;
+    }
+    
+    .detail-value {
+        font-weight: 600;
+        color: #1e3c72;
+    }
+    
+    .ticket-footer {
+        padding: 20px 30px;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+    }
+    
+    .btn-ticket {
+        padding: 10px 25px;
+        border-radius: 30px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-view {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+    }
+    
+    .btn-view:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+        color: white;
+    }
+    
+    .btn-download {
+        background: #28a745;
+        color: white;
+    }
+    
+    .btn-download:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        color: white;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 30px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .status-upcoming {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-past {
+        background: #e9ecef;
+        color: #6c757d;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    .empty-state i {
+        font-size: 5rem;
+        color: #dee2e6;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h3 {
+        color: #1e3c72;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #666;
+        margin-bottom: 30px;
+    }
+    
+    .btn-browse {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 30px;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-browse:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+        color: white;
+    }
+    
+    .section-title {
+        color: #1e3c72;
+        margin: 40px 0 20px;
+        font-size: 1.8rem;
+    }
+    
+    @media (max-width: 768px) {
+        .ticket-body {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .ticket-footer {
+            flex-direction: column;
+        }
+        
+        .btn-ticket {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="tickets-hero">
+    <div class="container text-center">
+        <i class="fas fa-ticket-alt fa-4x mb-3"></i>
+        <h1 class="display-4">My Tickets</h1>
+        <p class="lead">View and manage your event tickets</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <!-- Upcoming Events -->
+    <h2 class="section-title">
+        <i class="fas fa-calendar-alt me-2"></i>Upcoming Events
+    </h2>
+    
+    {% if registrations %}
+        {% for reg in registrations %}
+        <div class="ticket-card">
+            <div class="ticket-header">
+                <span class="status-badge status-upcoming">
+                    <i class="fas fa-clock me-1"></i>Upcoming
+                </span>
+                <span>Registration #{{ reg.registration_number }}</span>
+            </div>
+            
+            <div class="ticket-body">
+                <div class="ticket-qr">
+                    {% if reg.qr_ticket %}
+                        <img src="{{ reg.qr_ticket.url }}" alt="QR Code">
+                    {% else %}
+                        <div style="width:150px;height:150px;background:#f0f0f0;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#999;">
+                            <i class="fas fa-qrcode fa-3x"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="ticket-info">
+                    <div class="ticket-event">{{ reg.event.title }}</div>
+                    
+                    <div class="ticket-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Date</div>
+                            <div class="detail-value">{{ reg.event.start_date|date:"M d, Y" }}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Time</div>
+                            <div class="detail-value">{{ reg.event.start_date|date:"g:i A" }}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Venue</div>
+                            <div class="detail-value">
+                                {% if reg.event.venue_type == 'virtual' %}
+                                    Virtual Event
+                                {% else %}
+                                    {{ reg.event.venue_city|default:"TBA" }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Tickets</div>
+                            <div class="detail-value">{{ reg.quantity }} × £{{ reg.ticket_price|floatformat:2 }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ticket-footer">
+                <a href="{% url 'community_events:event_detail' reg.event.slug %}" class="btn-ticket btn-view">
+                    <i class="fas fa-eye"></i> View Event
+                </a>
+                {% if reg.qr_ticket %}
+                <a href="{{ reg.qr_ticket.url }}" download class="btn-ticket btn-download">
+                    <i class="fas fa-download"></i> Download QR
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-ticket-alt"></i>
+            <h3>No Upcoming Events</h3>
+            <p>You haven't registered for any upcoming events yet.</p>
+            <a href="{% url 'community_events:event_list' %}" class="btn-browse">
+                <i class="fas fa-calendar-alt me-2"></i>Browse Events
+            </a>
+        </div>
+    {% endif %}
+    
+    <!-- Past Events -->
+    {% if past_registrations %}
+    <h2 class="section-title mt-5">
+        <i class="fas fa-history me-2"></i>Past Events
+    </h2>
+    
+    <div class="row">
+        {% for reg in past_registrations %}
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <span class="status-badge status-past mb-3">Past Event</span>
+                    <h5 class="card-title">{{ reg.event.title }}</h5>
+                    <p class="card-text text-muted">
+                        <i class="far fa-calendar-alt me-2"></i>{{ reg.event.start_date|date:"M d, Y" }}
+                    </p>
+                    <a href="{% url 'community_events:event_detail' reg.event.slug %}" class="btn btn-outline-primary btn-sm">
+                        View Event
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

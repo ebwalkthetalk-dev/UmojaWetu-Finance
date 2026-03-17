@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Umoja Wetu - Payment Successful{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-container {
+        max-width: 600px;
+        margin: 50px auto;
+    }
+    
+    .success-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .success-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 40px;
+    }
+    
+    .success-header i {
+        font-size: 5rem;
+        margin-bottom: 20px;
+    }
+    
+    .success-body {
+        padding: 40px;
+    }
+    
+    .payment-details {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 30px 0;
+        text-align: left;
+    }
+    
+    .btn-success-page {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        margin: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-success-page:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+    }
+    
+    .btn-secondary-page {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        margin: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-secondary-page:hover {
+        background: #5a6268;
+    }
+    
+    .receipt-note {
+        margin-top: 30px;
+        padding: 15px;
+        background: #e7f3ff;
+        border-radius: 10px;
+        color: #004085;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container success-container">
+    <div class="success-card">
+        <div class="success-header">
+            <i class="fas fa-check-circle"></i>
+            <h2>Payment Successful!</h2>
+            <p class="mb-0">Thank you for supporting Umoja Wetu</p>
+        </div>
+        
+        <div class="success-body">
+            <h4>Thank You!</h4>
+            <p class="text-muted mb-4">Your payment has been processed successfully.</p>
+            
+            {% if payment %}
+            <div class="payment-details">
+                <h5>Payment Details</h5>
+                <p><strong>Amount:</strong> £{{ payment.amount|floatformat:2 }}</p>
+                <p><strong>Reference:</strong> {{ payment.get_reference_type_display }}</p>
+                {% if payment.member_name %}
+                <p><strong>Member:</strong> {{ payment.member_name }}</p>
+                {% endif %}
+                <p><strong>Date:</strong> {{ payment.created_at|date:"F d, Y H:i" }}</p>
+                <p><strong>Transaction ID:</strong> {{ payment.transaction_id|truncatechars:16 }}</p>
+            </div>
+            {% endif %}
+            
+            <div class="receipt-note">
+                <i class="fas fa-envelope me-2"></i>
+                A receipt has been sent to your email.
+            </div>
+            
+            <div class="mt-4">
+                <a href="{% url 'public:home' %}" class="btn-success-page">
+                    <i class="fas fa-home me-2"></i>Return Home
+                </a>
+                <a href="{% url 'payments:service_list' %}" class="btn-secondary-page">
+                    <i class="fas fa-credit-card me-2"></i>Make Another Payment
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

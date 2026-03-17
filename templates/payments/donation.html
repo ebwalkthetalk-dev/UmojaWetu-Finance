@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}Umoja Wetu - Make a Donation{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== HERO SECTION ===== */
+    .donation-hero {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+        color: white;
+        padding: 60px 0;
+        margin-bottom: 40px;
+        border-radius: 0 0 50px 50px;
+    }
+    
+    .donation-hero h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+    }
+
+    /* ===== MAIN CARD ===== */
+    .donation-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .donation-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+    
+    .donation-body {
+        padding: 40px;
+    }
+
+    /* ===== AMOUNT SELECTION ===== */
+    .amount-preset {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .amount-option {
+        position: relative;
+    }
+    
+    .amount-option input[type="radio"] {
+        display: none;
+    }
+    
+    .amount-option label {
+        display: block;
+        padding: 15px;
+        text-align: center;
+        background: #f8f9fa;
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .amount-option input[type="radio"]:checked + label {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        border-color: transparent;
+        transform: scale(1.05);
+    }
+    
+    .custom-amount-field {
+        margin-top: 20px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        display: none;
+    }
+    
+    .custom-amount-field.show {
+        display: block;
+    }
+
+    /* ===== REFERENCE BADGES ===== */
+    .reference-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 3px;
+    }
+    
+    .badge-sponsor { background: #4a6fa5; color: white; }
+    .badge-organiser { background: #6b4e71; color: white; }
+    .badge-member { background: #4caf50; color: white; }
+    .badge-volunteer { background: #ff9800; color: white; }
+
+    /* ===== BUTTONS ===== */
+    .btn-donate {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 1.2rem;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-donate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+    }
+
+    /* ===== MEMBER SECTION ===== */
+    .member-card {
+        background: #f8f9fa;
+        border-left: 4px solid #1e3c72;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .donation-hero h1 {
+            font-size: 2rem;
+        }
+        
+        .donation-body {
+            padding: 20px;
+        }
+        
+        .reference-badge {
+            display: block;
+            margin: 5px 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="donation-hero">
+    <div class="container text-center">
+        <i class="fas fa-heart fa-4x mb-4"></i>
+        <h1 class="display-4 mb-3">Make a Donation</h1>
+        <p class="lead mb-0">Your generosity strengthens our Umoja Wetu community</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="donation-card">
+                <!-- Card Header -->
+                <div class="donation-header">
+                    <i class="fas fa-hand-holding-heart fa-3x mb-3"></i>
+                    <h3>Support Umoja Wetu</h3>
+                    <p class="mb-0">Every contribution makes a difference</p>
+                </div>
+                
+                <!-- Card Body -->
+                <div class="donation-body">
+                    <form method="post" id="donationForm" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- SECTION 1: AMOUNT SELECTION -->
+                        <section class="mb-4">
+                            <h5 class="mb-3">
+                                <i class="fas fa-pound-sign me-2 text-primary"></i>
+                                Select Amount
+                            </h5>
+                            
+                            <div class="amount-preset">
+                                {% for value, label in form.amount_choice.field.choices %}
+                                    {% if value != 'custom' %}
+                                    <div class="amount-option">
+                                        <input type="radio" 
+                                               name="{{ form.amount_choice.name }}" 
+                                               id="amount_{{ value }}" 
+                                               value="{{ value }}"
+                                               {% if form.amount_choice.value == value %}checked{% endif %}>
+                                        <label for="amount_{{ value }}">{{ label }}</label>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="amount-option text-center mb-3">
+                                <input type="radio" 
+                                       name="{{ form.amount_choice.name }}" 
+                                       id="amount_custom" 
+                                       value="custom"
+                                       {% if form.amount_choice.value == 'custom' %}checked{% endif %}>
+                                <label for="amount_custom" class="d-inline-block px-4 py-2">
+                                    Custom Amount
+                                </label>
+                            </div>
+                            
+                            <div class="custom-amount-field {% if form.amount_choice.value == 'custom' %}show{% endif %}" 
+                                 id="customAmountField">
+                                {{ form.custom_amount|as_crispy_field }}
+                            </div>
+                        </section>
+
+                        <hr class="my-4">
+                        
+                        <!-- SECTION 2: PERSONAL INFORMATION -->
+                        <section class="mb-4">
+                            <h5 class="mb-3">
+                                <i class="fas fa-user me-2 text-primary"></i>
+                                Your Information
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.first_name|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.last_name|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            {{ form.email|as_crispy_field }}
+                            {{ form.phone|as_crispy_field }}
+                        </section>
+
+                        <hr class="my-4">
+                        
+                        <!-- SECTION 3: PAYMENT REFERENCE -->
+                        <section class="mb-4">
+                            <h5 class="mb-3">
+                                <i class="fas fa-tag me-2 text-primary"></i>
+                                Payment Reference
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-12">
+                                    {{ form.reference_type|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                            <!-- Reference Codes Info Box -->
+                            <div class="alert alert-info mt-3">
+                                <strong class="d-block mb-2">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Reference Codes:
+                                </strong>
+                                <div>
+                                    <span class="reference-badge badge-sponsor">Sponsor: AGS26</span>
+                                    <span class="reference-badge badge-organiser">Organiser: AGW26</span>
+                                    <span class="reference-badge badge-member">Member: AGM26</span>
+                                    <span class="reference-badge badge-volunteer">Volunteer: AGO26</span>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- SECTION 4: MEMBER FIELDS (Hidden by Default) -->
+                        <div id="member-fields-container" style="display: none;">
+                            <section class="member-card">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-user-check me-2"></i>
+                                    Member Information
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.member_name|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.member_registration|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i>
+                                    Please provide your member details for member pricing
+                                </small>
+                            </section>
+                        </div>
+                        
+                        <!-- SECTION 5: PREFERENCES -->
+                        <section class="mb-4">
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    {{ form.is_anonymous|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.newsletter_opt_in|as_crispy_field }}
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- SECTION 6: SUBMIT BUTTON -->
+                        <section>
+                            <button type="submit" class="btn-donate">
+                                <i class="fas fa-heart me-2"></i>
+                                Continue to Secure Payment
+                            </button>
+                            
+                            <div class="text-center mt-3">
+                                <a href="{% url 'payments:service_list' %}" class="text-muted small">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Back to Umoja Wetu Payments Options
+                                </a>
+                            </div>
+                        </section>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // DOM Elements
+    const customRadio = document.getElementById('amount_custom');
+    const customField = document.getElementById('customAmountField');
+    const amountRadios = document.querySelectorAll('input[name="amount_choice"]');
+    const referenceSelect = document.getElementById('reference-type-select');
+    const memberFields = document.querySelectorAll('.member-field');
+    const memberFieldContainer = document.getElementById('member-fields-container');
+    
+    /**
+     * Toggle custom amount field visibility
+     */
+    function toggleCustomField() {
+        if (customRadio && customRadio.checked) {
+            customField.classList.add('show');
+        } else {
+            customField.classList.remove('show');
+        }
+    }
+    
+    /**
+     * Toggle member fields visibility based on reference type
+     */
+    function toggleMemberFields() {
+        if (!referenceSelect) return;
+        
+        const isMember = referenceSelect.value === 'member';
+        
+        if (isMember) {
+            memberFieldContainer.style.display = 'block';
+            memberFields.forEach(field => field.required = true);
+        } else {
+            memberFieldContainer.style.display = 'none';
+            memberFields.forEach(field => field.required = false);
+        }
+    }
+    
+    // Event Listeners for amount selection
+    amountRadios.forEach(radio => {
+        radio.addEventListener('change', toggleCustomField);
+    });
+    
+    // Event Listener for reference type
+    if (referenceSelect) {
+        referenceSelect.addEventListener('change', toggleMemberFields);
+    }
+    
+    // Initialize on page load
+    toggleCustomField();
+    toggleMemberFields();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+# Core
+Django==5.2.12
+python-decouple==3.8
+
+# Database
+psycopg2-binary==2.9.9
+
+# Forms & UI
+django-crispy-forms==2.1
+crispy-bootstrap5==2024.10
+
+# File Handling
+Pillow==11.2.1
+django-cleanup==9.0.0
+
+# Payments
+stripe==11.6.0
+
+# Security
+django-axes==7.0.0
+django-csp==3.8
+django-ratelimit==4.1.0
+
+# Phone Numbers
+django-phonenumber-field==8.0.0
+phonenumbers==8.13.55
+
+# QR Codes
+qrcode==8.0
+
+# Utilities
+django-ipware==7.0.1

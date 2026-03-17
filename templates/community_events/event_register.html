@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register for {{ event.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-hero {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 60px 0;
+        margin-bottom: 40px;
+        border-radius: 0 0 50px 50px;
+    }
+    
+    .register-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+    
+    .register-header {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        padding: 30px;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .register-header h2 {
+        color: #1e3c72;
+        margin: 0;
+    }
+    
+    .register-body {
+        padding: 40px;
+    }
+    
+    .event-summary {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        border-left: 5px solid #1e3c72;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px dashed #dee2e6;
+    }
+    
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+    
+    .summary-label {
+        color: #666;
+        font-weight: 500;
+    }
+    
+    .summary-value {
+        font-weight: 600;
+        color: #1e3c72;
+    }
+    
+    .price-breakdown {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin: 30px 0;
+    }
+    
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .price-row.total {
+        border-bottom: none;
+        font-size: 1.3rem;
+        font-weight: 700;
+        padding-top: 15px;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #1e3c72;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: #1e3c72;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+    }
+    
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        max-width: 200px;
+    }
+    
+    .quantity-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .quantity-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 5px 10px rgba(30, 60, 114, 0.3);
+    }
+    
+    .quantity-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .quantity-input {
+        width: 60px;
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: 600;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 8px;
+    }
+    
+    .btn-register {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.2rem;
+        width: 100%;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+    }
+    
+    .btn-back {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-back:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+        color: white;
+    }
+    
+    .ticket-info {
+        background: #e7f3ff;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+        color: #004085;
+    }
+    
+    .ticket-info i {
+        margin-right: 10px;
+        color: #1e3c72;
+    }
+    
+    @media (max-width: 768px) {
+        .register-body {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="register-hero">
+    <div class="container text-center">
+        <h1 class="display-4">Complete Your Registration</h1>
+        <p class="lead">You're just a few steps away from attending this event</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="register-card">
+                <div class="register-header">
+                    <h2><i class="fas fa-ticket-alt me-2"></i>Register for {{ event.title }}</h2>
+                </div>
+                
+                <div class="register-body">
+                    <!-- Event Summary -->
+                    <div class="event-summary">
+                        <h5 class="mb-3">Event Details</h5>
+                        <div class="summary-row">
+                            <span class="summary-label">Event:</span>
+                            <span class="summary-value">{{ event.title }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">Date:</span>
+                            <span class="summary-value">{{ event.start_date|date:"l, F j, Y" }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">Time:</span>
+                            <span class="summary-value">{{ event.start_date|date:"g:i A" }} - {{ event.end_date|date:"g:i A" }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">Venue:</span>
+                            <span class="summary-value">
+                                {% if event.venue_type == 'virtual' %}
+                                    Virtual Event
+                                {% else %}
+                                    {{ event.venue_city|default:"TBA" }}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Price Information -->
+                    <div class="price-breakdown">
+                        <h5 class="mb-3"><i class="fas fa-tag me-2"></i>Price Breakdown</h5>
+                        <div class="price-row">
+                            <span>Ticket Price ({{ request.user.get_reference_type_display|default:"General" }}):</span>
+                            <span>£{{ event|get_price_for_user:request.user|floatformat:2 }}</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>Total:</span>
+                            <span id="total-price">£0.00</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Registration Form -->
+                    <form method="post" id="registration-form">
+                        {% csrf_token %}
+                        
+                        <!-- Quantity Selection -->
+                        <div class="form-group">
+                            <label class="form-label">Number of Tickets</label>
+                            <div class="quantity-control">
+                                <button type="button" class="quantity-btn" onclick="decrementQuantity()">−</button>
+                                <input type="number" name="quantity" id="quantity" class="quantity-input" value="1" min="1" max="{{ event.max_attendees|default:10 }}" readonly>
+                                <button type="button" class="quantity-btn" onclick="incrementQuantity()">+</button>
+                            </div>
+                            <small class="text-muted mt-2 d-block">
+                                <i class="fas fa-info-circle me-1"></i>
+                                {% if event.max_attendees > 0 %}
+                                    {{ event.available_spots }} spots available
+                                {% else %}
+                                    Unlimited spots available
+                                {% endif %}
+                            </small>
+                        </div>
+                        
+                        <!-- Attendee Information (pre-filled from user account) -->
+                        <div class="form-group">
+                            <label class="form-label">Attendee Name</label>
+                            <input type="text" class="form-control" value="{{ request.user.get_full_name }}" readonly>
+                            <small class="text-muted">This will be used on your ticket</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" value="{{ request.user.email }}" readonly>
+                            <small class="text-muted">Tickets will be sent to this email</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Phone Number (Optional)</label>
+                            <input type="text" class="form-control" value="{{ request.user.phone_number|default:'' }}" readonly>
+                        </div>
+                        
+                        <!-- Terms and Conditions -->
+                        <div class="ticket-info">
+                            <i class="fas fa-info-circle"></i>
+                            By completing this registration, you agree to our event terms and conditions. You will receive a confirmation email with your QR code ticket.
+                        </div>
+                        
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a href="{% url 'community_events:event_detail' event.slug %}" class="btn-back">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Event
+                            </a>
+                            <button type="submit" class="btn-register">
+                                <i class="fas fa-check-circle me-2"></i>Complete Registration
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ticketPrice = {{ event|get_price_for_user:request.user|default:0 }};
+    const quantityInput = document.getElementById('quantity');
+    const totalPriceSpan = document.getElementById('total-price');
+    const maxQuantity = {{ event.max_attendees|default:10 }};
+    const availableSpots = {{ event.available_spots|default:999 }};
+    
+    function updateTotal() {
+        const quantity = parseInt(quantityInput.value);
+        const total = ticketPrice * quantity;
+        totalPriceSpan.textContent = '£' + total.toFixed(2);
+    }
+    
+    function incrementQuantity() {
+        let current = parseInt(quantityInput.value);
+        if (current < Math.min(maxQuantity, availableSpots)) {
+            quantityInput.value = current + 1;
+            updateTotal();
+        }
+    }
+    
+    function decrementQuantity() {
+        let current = parseInt(quantityInput.value);
+        if (current > 1) {
+            quantityInput.value = current - 1;
+            updateTotal();
+        }
+    }
+    
+    // Initial update
+    updateTotal();
+</script>
+{% endblock %}

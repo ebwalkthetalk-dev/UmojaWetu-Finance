@@ -1,0 +1,77 @@
+{% extends 'emails/base_email.html' %}
+
+{% block title %}Request Submitted - UmojaWetu Finance{% endblock %}
+
+{% block header_title %}✅ Request Submitted Successfully{% endblock %}
+
+{% block header_subtitle %}Your request has been received and is being processed{% endblock %}
+
+{% block content %}
+<div class="text-left">
+    <p style="font-size: 18px; margin-bottom: 20px;">Dear <strong>{{ requester_name }}</strong>,</p>
+    
+    <p style="margin-bottom: 25px; color: #2c3e50;">
+        Thank you for submitting your request to UmojaWetu Finance. Your request has been successfully received and is now pending review by our approval team.
+    </p>
+    
+    <div class="info-box">
+        <h3>📋 Request Summary</h3>
+        
+        <div style="margin-bottom: 15px;">
+            <span class="status-badge status-pending">{{ request.get_status_display }}</span>
+        </div>
+        
+        <div class="info-grid">
+            <div class="info-label">Request Number:</div>
+            <div class="info-value">{{ request.request_number }}</div>
+            
+            <div class="info-label">Title:</div>
+            <div class="info-value">{{ request.title }}</div>
+            
+            <div class="info-label">Category:</div>
+            <div class="info-value">{{ request.get_category_display }}</div>
+            
+            <div class="info-label">Amount:</div>
+            <div class="info-value amount-highlight">£{{ request.amount|floatformat:2 }}</div>
+            
+            <div class="info-label">Priority:</div>
+            <div class="info-value">
+                <span class="priority-tag priority-{{ request.priority }}">
+                    {{ request.get_priority_display }}
+                </span>
+            </div>
+            
+            <div class="info-label">Submitted:</div>
+            <div class="info-value">{{ request.created_at|date:"F d, Y H:i" }}</div>
+            
+            {% if request.needed_by %}
+            <div class="info-label">Needed By:</div>
+            <div class="info-value">{{ request.needed_by|date:"F d, Y" }}</div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="info-box" style="border-left-color: #28a745;">
+        <h3>📊 Approval Process</h3>
+        <p style="margin-bottom: 15px;">Your request will go through a {{ request.total_approvals_required }}-step approval process. A minimum of {{ request.minimum_approvals_required }} approvals is required for final approval.</p>
+        
+        <div class="progress-container">
+            <div class="progress-bar" style="width: 0%"></div>
+        </div>
+        <p style="font-size: 14px; color: #6c757d;">Progress: 0/{{ request.total_approvals_required }} approvals</p>
+    </div>
+    
+    <div style="text-align: center;">
+        <a href="{{ site_url }}{% url 'core:request_detail' request.request_number %}" class="button">
+            📋 Track Your Request
+        </a>
+    </div>
+    
+    <div class="comment-box" style="margin-top: 30px;">
+        <p style="font-size: 14px;">
+            <strong>📝 What happens next?</strong><br>
+            You will receive email notifications as your request progresses through each approval level. You can also track the status in your dashboard at any time.
+        </p>
+    </div>
+</div>
+{% endblock %}

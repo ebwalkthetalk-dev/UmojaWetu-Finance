@@ -1,0 +1,160 @@
+{% extends 'emails/base_email.html' %}
+
+{% block title %}Your Ticket for {{ registration.event.title }}{% endblock %}
+
+{% block header_title %}🎟️ Your Event Ticket{% endblock %}
+
+{% block header_subtitle %}Thank you for registering with Umoja Wetu{% endblock %}
+
+{% block content %}
+<div style="text-align: left;">
+    <p style="font-size: 18px; margin-bottom: 20px;">Dear <strong>{{ registration.attendee_name }}</strong>,</p>
+    
+    <p style="margin-bottom: 25px; color: #2c3e50;">
+        Thank you for registering for <strong>{{ registration.event.title }}</strong>! 
+        Your ticket is confirmed and your QR code is attached below.
+    </p>
+    
+    <!-- Event Details Card -->
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 15px; margin: 30px 0; text-align: center;">
+        <h2 style="margin: 0 0 10px 0; font-size: 24px;">{{ registration.event.title }}</h2>
+        <p style="margin: 5px 0; opacity: 0.9;">{{ registration.event.start_date|date:"l, F j, Y" }}</p>
+        <p style="margin: 5px 0; opacity: 0.9; font-size: 18px;">{{ registration.event.start_date|date:"g:i A" }} - {{ registration.event.end_date|date:"g:i A" }}</p>
+    </div>
+    
+    <!-- Ticket Information Grid -->
+    <table style="width: 100%; margin: 30px 0; border-collapse: collapse;">
+        <tr>
+            <td style="padding: 10px; background: #f8f9fa; border-radius: 10px 0 0 10px; width: 50%;">
+                <div style="text-align: center;">
+                    <small style="color: #6c757d; display: block;">Registration Number</small>
+                    <strong style="font-size: 16px; color: #1e3c72;">{{ registration.registration_number }}</strong>
+                </div>
+            </td>
+            <td style="padding: 10px; background: #f8f9fa; border-radius: 0 10px 10px 0; width: 50%;">
+                <div style="text-align: center;">
+                    <small style="color: #6c757d; display: block;">Ticket Type</small>
+                    <strong style="font-size: 16px; color: #1e3c72;">
+                        {% if registration.reference_type == 'sponsor' %}
+                            Sponsor (AGS26)
+                        {% elif registration.reference_type == 'wawakilishi' %}
+                            Wawakilishi (AGW26)
+                        {% elif registration.reference_type == 'member' %}
+                            Member (AGM26)
+                        {% elif registration.reference_type == 'volunteer' %}
+                            Volunteer (AGO26)
+                        {% else %}
+                            General Admission
+                        {% endif %}
+                    </strong>
+                </div>
+            </td>
+        </tr>
+    </table>
+    
+    <!-- QR Code Section -->
+    <div style="text-align: center; margin: 40px 0; padding: 30px; background: white; border: 2px dashed #1e3c72; border-radius: 15px;">
+        <h3 style="color: #1e3c72; margin-bottom: 20px;">Your QR Code Ticket</h3>
+        
+        <!-- QR Code Image -->
+        <div style="margin: 20px auto; max-width: 200px;">
+            {% if registration.qr_ticket %}
+                <img src="{{ registration.qr_ticket.url }}" alt="Ticket QR Code" style="width: 100%; height: auto;">
+            {% else %}
+                <!-- Placeholder QR - you'll replace with actual QR generation -->
+                <div style="width: 200px; height: 200px; margin: 0 auto; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <span style="color: white; font-size: 12px;">QR Code</span>
+                </div>
+            {% endif %}
+        </div>
+        
+        <p style="font-size: 14px; color: #666; margin-top: 15px;">
+            <i class="fas fa-info-circle"></i> 
+            Show this QR code at the event entrance for quick check-in
+        </p>
+    </div>
+    
+    <!-- Event Details Table -->
+    <div style="background: #f8f9fa; border-radius: 15px; padding: 25px; margin: 30px 0;">
+        <h3 style="color: #1e3c72; margin-top: 0; margin-bottom: 20px;">📋 Event Details</h3>
+        
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; width: 40%; color: #666;">Date:</td>
+                <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: 600;">{{ registration.event.start_date|date:"l, F j, Y" }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #666;">Time:</td>
+                <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: 600;">{{ registration.event.start_date|date:"g:i A" }} - {{ registration.event.end_date|date:"g:i A" }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #666;">Venue:</td>
+                <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: 600;">
+                    {% if registration.event.venue_type == 'virtual' %}
+                        Virtual Event
+                    {% else %}
+                        {{ registration.event.venue_name|default:"TBA" }}
+                    {% endif %}
+                </td>
+            </tr>
+            {% if registration.event.venue_address %}
+            <tr>
+                <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #666;">Address:</td>
+                <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: 600;">{{ registration.event.venue_address }}</td>
+            </tr>
+            {% endif %}
+            <tr>
+                <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; color: #666;">Quantity:</td>
+                <td style="padding: 10px 0; border-bottom: 1px solid #dee2e6; font-weight: 600;">{{ registration.quantity }} ticket(s)</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px 0; color: #666;">Amount Paid:</td>
+                <td style="padding: 10px 0; font-weight: 700; color: #28a745;">£{{ registration.total_amount|floatformat:2 }}</td>
+            </tr>
+        </table>
+    </div>
+    
+    <!-- Location/Map (if physical event) -->
+    {% if registration.event.venue_type == 'physical' and registration.event.venue_map_link %}
+    <div style="margin: 30px 0; text-align: center;">
+        <a href="{{ registration.event.venue_map_link }}" target="_blank" style="display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; text-decoration: none; border-radius: 50px; font-weight: 600;">
+            <i class="fas fa-map-marker-alt me-2"></i> Get Directions
+        </a>
+    </div>
+    {% endif %}
+    
+    <!-- Virtual Event Link -->
+    {% if registration.event.venue_type == 'virtual' and registration.event.virtual_link %}
+    <div style="margin: 30px 0; text-align: center;">
+        <a href="{{ registration.event.virtual_link }}" target="_blank" style="display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; text-decoration: none; border-radius: 50px; font-weight: 600;">
+            <i class="fas fa-video me-2"></i> Join Virtual Event
+        </a>
+    </div>
+    {% endif %}
+    
+    <!-- Add to Calendar Buttons -->
+    <div style="margin: 40px 0; text-align: center;">
+        <h4 style="color: #1e3c72; margin-bottom: 20px;">📅 Add to Calendar</h4>
+        <a href="#" style="display: inline-block; margin: 5px; padding: 10px 20px; background: #f8f9fa; color: #1e3c72; text-decoration: none; border-radius: 25px; border: 1px solid #1e3c72;">
+            <i class="fab fa-google me-2"></i> Google
+        </a>
+        <a href="#" style="display: inline-block; margin: 5px; padding: 10px 20px; background: #f8f9fa; color: #1e3c72; text-decoration: none; border-radius: 25px; border: 1px solid #1e3c72;">
+            <i class="fab fa-apple me-2"></i> Apple
+        </a>
+        <a href="#" style="display: inline-block; margin: 5px; padding: 10px 20px; background: #f8f9fa; color: #1e3c72; text-decoration: none; border-radius: 25px; border: 1px solid #1e3c72;">
+            <i class="fas fa-download me-2"></i> .ics
+        </a>
+    </div>
+    
+    <!-- Important Notes -->
+    <div style="background: #e7f3ff; border-radius: 10px; padding: 20px; margin: 30px 0; color: #004085;">
+        <h4 style="margin-top: 0; color: #004085;">📌 Important Information</h4>
+        <ul style="margin-bottom: 0; padding-left: 20px;">
+            <li>Please arrive 15 minutes before the event starts</li>
+            <li>Have your QR code ready on your phone or printed</li>
+            <li>This ticket is non-transferable unless authorized</li>
+            <li>For any questions, contact {{ registration.event.organizer_name|default:"the organizer" }} at {{ registration.event.organizer_email|default:"events@umojawetu.com" }}</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

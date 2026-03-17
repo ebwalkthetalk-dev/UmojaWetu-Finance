@@ -1,0 +1,590 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .event-hero {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 80px 0;
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .event-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.1"><path d="M20 20 L80 20 L80 80 L20 80 Z" fill="none" stroke="white" stroke-width="2"/><circle cx="50" cy="50" r="15" fill="none" stroke="white" stroke-width="2"/></svg>');
+        background-size: 100px 100px;
+        opacity: 0.1;
+    }
+    
+    .event-title {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    .event-meta {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        position: relative;
+        flex-wrap: wrap;
+    }
+    
+    .event-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.1rem;
+    }
+    
+    .event-meta-item i {
+        font-size: 1.3rem;
+    }
+    
+    .event-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+    
+    .event-image {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+    }
+    
+    .event-section {
+        padding: 40px;
+    }
+    
+    .event-section h2 {
+        color: #1e3c72;
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    .event-section h2::after {
+        content: '';
+        display: block;
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(90deg, #1e3c72, #2a5298);
+        margin-top: 10px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+    }
+    
+    .info-card {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+    }
+    
+    .info-card i {
+        font-size: 2rem;
+        color: #1e3c72;
+        margin-bottom: 10px;
+    }
+    
+    .info-card h3 {
+        font-size: 1rem;
+        color: #666;
+        margin-bottom: 5px;
+    }
+    
+    .info-card p {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #1e3c72;
+        margin: 0;
+    }
+    
+    .price-table {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 30px;
+        margin: 30px 0;
+    }
+    
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .price-row:last-child {
+        border-bottom: none;
+    }
+    
+    .price-label {
+        font-weight: 600;
+        color: #1e3c72;
+    }
+    
+    .price-label i {
+        margin-right: 8px;
+        color: #1e3c72;
+    }
+    
+    .price-value {
+        font-weight: 700;
+        color: #28a745;
+    }
+    
+    .price-value.free {
+        color: #28a745;
+    }
+    
+    .registration-card {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-radius: 15px;
+        padding: 30px;
+        margin-top: 30px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .btn-register {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.2rem;
+        width: 100%;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(30, 60, 114, 0.3);
+        color: white;
+    }
+    
+    .btn-register.disabled {
+        background: #6c757d;
+        pointer-events: none;
+        opacity: 0.7;
+    }
+    
+    .your-price-badge {
+        background: #28a745;
+        color: white;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-size: 1rem;
+        display: inline-block;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+    
+    .already-registered {
+        background: #d4edda;
+        color: #155724;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+        border-left: 5px solid #28a745;
+    }
+    
+    .similar-events {
+        margin-top: 50px;
+    }
+    
+    .similar-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .similar-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .similar-date {
+        color: #1e3c72;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .similar-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .similar-link {
+        color: #1e3c72;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .similar-link:hover {
+        color: #2a5298;
+    }
+    
+    .venue-details {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 25px;
+        margin: 30px 0;
+        border-left: 5px solid #1e3c72;
+    }
+    
+    .venue-details h3 {
+        color: #1e3c72;
+        margin-bottom: 15px;
+    }
+    
+    .virtual-event-box {
+        background: #e3f2fd;
+        border-radius: 15px;
+        padding: 25px;
+        margin: 30px 0;
+        border: 2px dashed #1e3c72;
+        text-align: center;
+    }
+    
+    .virtual-event-box i {
+        font-size: 3rem;
+        color: #1e3c72;
+        margin-bottom: 15px;
+    }
+    
+    .virtual-event-box h3 {
+        color: #1e3c72;
+        margin-bottom: 10px;
+    }
+    
+    .virtual-link-btn {
+        display: inline-block;
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 600;
+        margin-top: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .virtual-link-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+        color: white;
+    }
+    
+    @media (max-width: 768px) {
+        .event-title {
+            font-size: 2rem;
+        }
+        
+        .event-meta {
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .event-section {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="event-hero">
+    <div class="container text-center">
+        <span class="badge bg-white text-primary mb-3 px-4 py-2">
+            <i class="fas {{ event.category.icon }} me-2"></i>{{ event.category.name }}
+        </span>
+        <h1 class="event-title">{{ event.title }}</h1>
+        <div class="event-meta">
+            <div class="event-meta-item">
+                <i class="far fa-calendar-alt"></i>
+                <span>{{ event.start_date|date:"l, F j, Y" }}</span>
+            </div>
+            <div class="event-meta-item">
+                <i class="far fa-clock"></i>
+                <span>{{ event.start_date|date:"g:i A" }} - {{ event.end_date|date:"g:i A" }}</span>
+            </div>
+            <div class="event-meta-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>
+                    {% if event.venue_type == 'virtual' %}
+                        Virtual Event
+                    {% else %}
+                        {{ event.venue_city|default:"Location TBA" }}
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Main Event Card -->
+            <div class="event-card">
+                {% if event.featured_image %}
+                <img src="{{ event.featured_image.url }}" class="event-image" alt="{{ event.title }}">
+                {% endif %}
+                
+                <div class="event-section">
+                    <h2>About This Event</h2>
+                    <p class="lead">{{ event.summary }}</p>
+                    <div class="event-description">
+                        {{ event.description|linebreaks }}
+                    </div>
+                    
+                    <!-- Info Grid -->
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <i class="fas fa-users"></i>
+                            <h3>Attendees</h3>
+                            <p>{{ event.current_attendees }} / {{ event.max_attendees|default:"∞" }}</p>
+                        </div>
+                        <div class="info-card">
+                            <i class="fas fa-clock"></i>
+                            <h3>Duration</h3>
+                            <p>
+                                {% with hours=event.start_date|timesince:event.end_date %}
+                                    {{ hours }}
+                                {% endwith %}
+                            </p>
+                        </div>
+                        <div class="info-card">
+                            <i class="fas fa-tag"></i>
+                            <h3>Category</h3>
+                            <p>{{ event.category.name }}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Venue Details -->
+                    {% if event.venue_type == 'physical' %}
+                    <div class="venue-details">
+                        <h3><i class="fas fa-map-marker-alt me-2"></i>Venue Information</h3>
+                        <p><strong>Location:</strong> {{ event.venue_name|default:"TBA" }}</p>
+                        {% if event.venue_address %}
+                        <p><strong>Address:</strong> {{ event.venue_address }}</p>
+                        {% endif %}
+                        <p><strong>City:</strong> {{ event.venue_city|default:"TBA" }}</p>
+                        {% if event.venue_map_link %}
+                        <a href="{{ event.venue_map_link }}" target="_blank" class="btn btn-outline-primary mt-3">
+                            <i class="fas fa-map-marked-alt me-2"></i>Get Directions
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Virtual Event Details -->
+                    {% if event.venue_type == 'virtual' %}
+                    <div class="virtual-event-box">
+                        <i class="fas fa-video"></i>
+                        <h3>Virtual Event</h3>
+                        <p>This event will be held online via {{ event.virtual_platform|default:"video conference" }}.</p>
+                        {% if event.virtual_link %}
+                        <a href="{{ event.virtual_link }}" target="_blank" class="virtual-link-btn">
+                            <i class="fas fa-external-link-alt me-2"></i>Join Virtual Event
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Organizer Info -->
+                    {% if event.organizer_name %}
+                    <div class="mt-4">
+                        <h3><i class="fas fa-user-tie me-2"></i>Organizer</h3>
+                        <p><strong>{{ event.organizer_name }}</strong></p>
+                        {% if event.organizer_email %}
+                        <p><i class="far fa-envelope me-2"></i>{{ event.organizer_email }}</p>
+                        {% endif %}
+                        {% if event.organizer_phone %}
+                        <p><i class="fas fa-phone me-2"></i>{{ event.organizer_phone }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Registration Card -->
+            <div class="event-card">
+                <div class="event-section">
+                    <h3>Get Tickets</h3>
+                    
+                    <!-- Price Table -->
+                    <div class="price-table">
+                        <div class="price-row">
+                            <span class="price-label"><i class="fas fa-star me-2"></i>Sponsor (AGS26)</span>
+                            <span class="price-value">{% if event.sponsor_price %}£{{ event.sponsor_price|floatformat:2 }}{% else %}N/A{% endif %}</span>
+                        </div>
+                        
+                        <!-- UPDATED: Wawakilishi → Organiser -->
+                        <div class="price-row">
+                            <span class="price-label"><i class="fas fa-handshake me-2"></i>Organiser (AGW26)</span>
+                            <span class="price-value">{% if event.wawakilishi_price %}£{{ event.wawakilishi_price|floatformat:2 }}{% else %}N/A{% endif %}</span>
+                        </div>
+                        
+                        <div class="price-row">
+                            <span class="price-label"><i class="fas fa-id-card me-2"></i>Member (AGM26)</span>
+                            <span class="price-value">{% if event.member_price %}£{{ event.member_price|floatformat:2 }}{% else %}N/A{% endif %}</span>
+                        </div>
+                        
+                        <div class="price-row">
+                            <span class="price-label"><i class="fas fa-heart me-2"></i>Volunteer (AGO26)</span>
+                            <span class="price-value">{% if event.volunteer_price %}£{{ event.volunteer_price|floatformat:2 }}{% else %}N/A{% endif %}</span>
+                        </div>
+                        
+                        <!-- UPDATED: General Public → Non Member -->
+                        <div class="price-row">
+                            <span class="price-label"><i class="fas fa-user me-2"></i>Non Member</span>
+                            <span class="price-value">{% if event.general_price %}£{{ event.general_price|floatformat:2 }}{% else %}Free{% endif %}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- User's Special Price -->
+                    {% if user_price %}
+                    <div class="your-price-badge">
+                        <i class="fas fa-tag me-2"></i>Your Price: £{{ user_price|floatformat:2 }}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Already Registered Message -->
+                    {% if user_registration %}
+                    <div class="already-registered">
+                        <i class="fas fa-check-circle fa-2x mb-2"></i>
+                        <h4>You're Registered!</h4>
+                        <p>Registration #: {{ user_registration.registration_number }}</p>
+                        <a href="{% url 'community_events:my_tickets' %}" class="btn btn-outline-success btn-sm">
+                            View My Ticket
+                        </a>
+                    </div>
+                    
+                    {% else %}
+                    <!-- Registration Form -->
+                    <div class="registration-card">
+                        {% if registration_open %}
+                            {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'community_events:event_register' event.slug %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label">Quantity</label>
+                                    <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ event.max_attendees|default:'10' }}">
+                                </div>
+                                <button type="submit" class="btn-register">
+                                    <i class="fas fa-ticket-alt me-2"></i>Register Now
+                                </button>
+                            </form>
+                            {% else %}
+                            <p class="text-muted text-center mb-3">Please log in to register for this event.</p>
+                            <a href="{% url 'login' %}?next={{ request.path }}" class="btn-register">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login to Register
+                            </a>
+                            {% endif %}
+                        {% else %}
+                            {% if event.is_sold_out %}
+                            <div class="alert alert-warning text-center">
+                                <i class="fas fa-times-circle me-2"></i>Sorry, this event is sold out!
+                            </div>
+                            {% elif event.registration_deadline and event.registration_deadline < timezone.now %}
+                            <div class="alert alert-warning text-center">
+                                <i class="fas fa-clock me-2"></i>Registration closed on {{ event.registration_deadline|date:"M d, Y" }}
+                            </div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Event Stats -->
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span><i class="fas fa-users me-1"></i>{{ event.current_attendees }} registered</span>
+                            <span><i class="far fa-calendar-check me-1"></i>
+                                {% if event.registration_deadline %}
+                                    Deadline: {{ event.registration_deadline|date:"M d" }}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Share Event -->
+            <div class="event-card mt-4">
+                <div class="event-section">
+                    <h5 class="mb-3">Share This Event</h5>
+                    <div class="d-flex justify-content-around">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" class="text-primary">
+                            <i class="fab fa-facebook fa-2x"></i>
+                        </a>
+                        <a href="https://twitter.com/intent/tweet?text={{ event.title }}&url={{ request.build_absolute_uri }}" target="_blank" class="text-info">
+                            <i class="fab fa-twitter fa-2x"></i>
+                        </a>
+                        <a href="https://wa.me/?text={{ event.title }}%20{{ request.build_absolute_uri }}" target="_blank" class="text-success">
+                            <i class="fab fa-whatsapp fa-2x"></i>
+                        </a>
+                        <a href="mailto:?subject={{ event.title }}&body=Check out this event: {{ request.build_absolute_uri }}" class="text-secondary">
+                            <i class="far fa-envelope fa-2x"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Similar Events -->
+    {% if similar_events %}
+    <div class="similar-events">
+        <h3 class="mb-4">You Might Also Like</h3>
+        <div class="row">
+            {% for similar in similar_events %}
+            <div class="col-md-4">
+                <div class="similar-card">
+                    <div class="similar-date">
+                        <i class="far fa-calendar-alt me-2"></i>{{ similar.start_date|date:"M d, Y" }}
+                    </div>
+                    <h4 class="similar-title">{{ similar.title }}</h4>
+                    <p class="text-muted small">{{ similar.summary|truncatechars:80 }}</p>
+                    <a href="{% url 'community_events:event_detail' similar.slug %}" class="similar-link">
+                        View Event <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

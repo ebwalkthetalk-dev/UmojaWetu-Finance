@@ -1,0 +1,430 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Approver Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 15px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .approval-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+    }
+    
+    .approval-card.pending {
+        border-left-color: #ffc107;
+    }
+    
+    .approval-card.urgent {
+        border-left-color: #dc3545;
+    }
+    
+    .approval-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .priority-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .priority-low { background: #e2e3e5; color: #6c757d; }
+    .priority-medium { background: #cff4fc; color: #0aa2c0; }
+    .priority-high { background: #fff3cd; color: #ffc107; }
+    .priority-urgent { background: #f8d7da; color: #dc3545; }
+    
+    .amount-display {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #0d6efd;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-approve {
+        background: #198754;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-approve:hover {
+        background: #157347;
+        transform: translateY(-1px);
+    }
+    
+    .btn-reject {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-reject:hover {
+        background: #bb2d3b;
+        transform: translateY(-1px);
+    }
+    
+    .filter-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .recent-action {
+        padding: 15px;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .recent-action:last-child {
+        border-bottom: none;
+    }
+    
+    .action-time {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">Approver Dashboard</h1>
+            <p class="text-muted">
+                {% if request.user.approval_level == 1 %}
+                    Level 1 Approver
+                {% elif request.user.approval_level == 2 %}
+                    Level 2 Approver
+                {% endif %}
+            </p>
+        </div>
+        <div class="bg-light p-3 rounded">
+            <i class="fas fa-clock me-2 text-primary"></i>
+            <span class="fw-bold">{{ pending_approvals.count }}</span> pending requests
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-card">
+        <div class="row">
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <div class="stat-number">{{ pending_approvals.count }}</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <div class="stat-number">{{ pending_approvals|length }}</div>
+                    <div class="stat-label">Awaiting You</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <div class="stat-number">{{ recent_actions|length }}</div>
+                    <div class="stat-label">Recent Actions</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item">
+                    <div class="stat-number">
+                        {% with total=0 %}
+                            {% for approval in pending_approvals %}
+                                {% with total=total|add:approval.request.amount %}{% endwith %}
+                            {% endfor %}
+                            £{{ total|floatformat:0 }}
+                        {% endwith %}
+                    </div>
+                    <div class="stat-label">Total Value</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary active" id="showAll">All</button>
+                    <button type="button" class="btn btn-outline-primary" id="showUrgent">Urgent</button>
+                    <button type="button" class="btn btn-outline-primary" id="showHigh">High Priority</button>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" id="searchRequest" placeholder="Search requests...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Pending Approvals Column -->
+        <div class="col-lg-8">
+            <h5 class="mb-3">
+                <i class="fas fa-hourglass-half me-2 text-warning"></i>
+                Pending Your Approval
+            </h5>
+
+            {% if pending_approvals %}
+                {% for approval in pending_approvals %}
+                    <div class="approval-card pending" 
+                         data-priority="{{ approval.request.priority }}"
+                         data-amount="{{ approval.request.amount }}"
+                         data-title="{{ approval.request.title|lower }}">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <h5 class="mb-0 me-3">{{ approval.request.title }}</h5>
+                                            <span class="priority-badge priority-{{ approval.request.priority }}">
+                                                {{ approval.request.get_priority_display|upper }}
+                                            </span>
+                                        </div>
+                                        
+                                        <p class="text-muted mb-2">
+                                            <i class="fas fa-user me-2"></i>{{ approval.request.requester_name }}
+                                            <span class="mx-2">•</span>
+                                            <i class="fas fa-tag me-2"></i>{{ approval.request.get_category_display }}
+                                        </p>
+                                        
+                                        <p class="mb-2">{{ approval.request.description|truncatechars:150 }}</p>
+                                        
+                                        <div class="d-flex flex-wrap gap-3">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                Submitted: {{ approval.request.created_at|date:"M d, Y" }}
+                                            </small>
+                                            {% if approval.request.needed_by %}
+                                                <small class="text-muted">
+                                                    <i class="fas fa-clock me-1"></i>
+                                                    Needed by: {{ approval.request.needed_by|date:"M d, Y" }}
+                                                </small>
+                                            {% endif %}
+                                            {% if approval.request.receipt %}
+                                                <small>
+                                                    <a href="{{ approval.request.receipt.url }}" target="_blank" class="text-decoration-none">
+                                                        <i class="fas fa-paperclip me-1"></i>Receipt
+                                                    </a>
+                                                </small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4">
+                                        <div class="text-md-end">
+                                            <div class="amount-display mb-3">
+                                                £{{ approval.request.amount|floatformat:2 }}
+                                            </div>
+                                            
+                                            <div class="action-buttons">
+                                                <a href="{% url 'core:process_approval' approval.id %}" 
+                                                   class="btn btn-approve flex-grow-1">
+                                                    <i class="fas fa-check me-2"></i>Review
+                                                </a>
+                                            </div>
+                                            
+                                            <small class="text-muted d-block mt-2">
+                                                Request #{{ approval.request.request_number }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-check-circle text-success"></i>
+                    <h4>All Caught Up!</h4>
+                    <p class="text-muted">No pending requests requiring your approval.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Actions Column -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        Your Recent Actions
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_actions %}
+                        {% for action in recent_actions %}
+                            <div class="recent-action">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="fw-bold">{{ action.request.title|truncatechars:30 }}</span>
+                                    {% if action.status == 'approved' %}
+                                        <span class="badge bg-success">Approved</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-tag me-1"></i>{{ action.request.get_category_display }}
+                                    </small>
+                                    <small class="fw-bold">£{{ action.request.amount|floatformat:2 }}</small>
+                                </div>
+                                {% if action.comments %}
+                                    <div class="mt-2 p-2 bg-light rounded">
+                                        <small><i class="fas fa-quote-left text-muted me-1"></i>{{ action.comments|truncatechars:50 }}</small>
+                                    </div>
+                                {% endif %}
+                                <div class="action-time mt-2">
+                                    <i class="far fa-clock me-1"></i>{{ action.action_taken_at|timesince }} ago
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center p-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">No recent actions</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Filter buttons
+    const showAll = document.getElementById('showAll');
+    const showUrgent = document.getElementById('showUrgent');
+    const showHigh = document.getElementById('showHigh');
+    const searchInput = document.getElementById('searchRequest');
+    const approvalCards = document.querySelectorAll('.approval-card');
+    
+    // Filter function
+    function filterCards(priority = 'all', searchTerm = '') {
+        approvalCards.forEach(card => {
+            const cardPriority = card.dataset.priority;
+            const cardTitle = card.dataset.title || '';
+            
+            let priorityMatch = priority === 'all' || 
+                (priority === 'urgent' && cardPriority === 'urgent') ||
+                (priority === 'high' && (cardPriority === 'high' || cardPriority === 'urgent'));
+            
+            let searchMatch = searchTerm === '' || 
+                cardTitle.includes(searchTerm.toLowerCase());
+            
+            if (priorityMatch && searchMatch) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+    
+    // Event listeners
+    showAll.addEventListener('click', function() {
+        filterCards('all', searchInput.value);
+        setActiveButton(this);
+    });
+    
+    showUrgent.addEventListener('click', function() {
+        filterCards('urgent', searchInput.value);
+        setActiveButton(this);
+    });
+    
+    showHigh.addEventListener('click', function() {
+        filterCards('high', searchInput.value);
+        setActiveButton(this);
+    });
+    
+    searchInput.addEventListener('keyup', function() {
+        const activeButton = document.querySelector('.btn-group .btn.active');
+        let priority = 'all';
+        if (activeButton === showUrgent) priority = 'urgent';
+        if (activeButton === showHigh) priority = 'high';
+        filterCards(priority, this.value);
+    });
+    
+    function setActiveButton(activeBtn) {
+        [showAll, showUrgent, showHigh].forEach(btn => {
+            btn.classList.remove('active');
+        });
+        activeBtn.classList.add('active');
+    }
+});
+</script>
+{% endblock %}

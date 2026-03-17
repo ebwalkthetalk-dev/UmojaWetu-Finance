@@ -1,0 +1,127 @@
+{% extends 'emails/base_email.html' %}
+
+{% block title %}Request Status Update - UmojaWetu Finance{% endblock %}
+
+{% block header_title %}
+    {% if status == 'approved' %}
+        ✅ Request Fully Approved
+    {% elif status == 'rejected' %}
+        ❌ Request Status Update
+    {% elif status == 'threshold_met' %}
+        🎯 Approval Threshold Met
+    {% elif status == 'level_approved' %}
+        📈 Level {{ level }} Approval Received
+    {% else %}
+        📋 Request Status Update
+    {% endif %}
+{% endblock %}
+
+{% block header_subtitle %}
+    {% if status == 'approved' %}
+        Your request has been fully approved and will be processed
+    {% elif status == 'rejected' %}
+        Your request requires attention
+    {% elif status == 'threshold_met' %}
+        Minimum approval requirement achieved
+    {% elif status == 'level_approved' %}
+        Your request is progressing through the approval workflow
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="text-left">
+    <p style="font-size: 18px; margin-bottom: 20px;">Dear <strong>{{ requester_name }}</strong>,</p>
+    
+    <p style="margin-bottom: 25px; color: #2c3e50;">
+        {% if status == 'approved' %}
+            Great news! Your request has been <strong>fully approved</strong> by all required approvers and will be processed shortly.
+        {% elif status == 'rejected' %}
+            Unfortunately, your request has been <strong>rejected</strong>. Please see the comments below for more information.
+        {% elif status == 'threshold_met' %}
+            Good news! Your request has met the minimum approval threshold of <strong>{{ request.minimum_approvals_required }} approvals</strong>.
+        {% elif status == 'level_approved' %}
+            Your request has received <strong>Level {{ level }} approval</strong> and is progressing through the workflow.
+        {% endif %}
+    </p>
+    
+    <div class="info-box">
+        <h3>📋 Request Summary</h3>
+        
+        <div style="margin-bottom: 15px;">
+            <span class="status-badge 
+                {% if request.status == 'approved' %}status-approved
+                {% elif request.status == 'rejected' %}status-rejected
+                {% elif request.approval_threshold_met %}status-info
+                {% else %}status-pending{% endif %}">
+                {{ request.get_status_display }}
+            </span>
+        </div>
+        
+        <div class="info-grid">
+            <div class="info-label">Request #:</div>
+            <div class="info-value">{{ request.request_number }}</div>
+            
+            <div class="info-label">Title:</div>
+            <div class="info-value">{{ request.title }}</div>
+            
+            <div class="info-label">Amount:</div>
+            <div class="info-value amount-highlight">£{{ request.amount|floatformat:2 }}</div>
+            
+            <div class="info-label">Progress:</div>
+            <div class="info-value">{{ request.approvals_received }}/{{ request.total_approvals_required }} approvals</div>
+            
+            {% if request.approved_at %}
+            <div class="info-label">Approved:</div>
+            <div class="info-value">{{ request.approved_at|date:"F d, Y H:i" }}</div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if comments %}
+    <div class="comment-box">
+        <strong>📝 Approver Comments:</strong>
+        <p style="margin-top: 10px; font-style: italic;">"{{ comments }}"</p>
+    </div>
+    {% endif %}
+    
+    <div class="info-box" style="border-left-color: {% if status == 'approved' %} #28a745 {% elif status == 'rejected' %} #dc3545 {% else %} #17a2b8 {% endif %};">
+        <h3>📊 Approval Progress</h3>
+        <div class="progress-container">
+            <div class="progress-bar" style="width: {% widthratio request.approvals_received request.total_approvals_required 100 %}%"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+            <span style="font-size: 14px; color: #6c757d;">{{ request.approvals_received }} approved</span>
+            <span style="font-size: 14px; color: #6c757d;">{{ request.rejections_received }} rejected</span>
+            <span style="font-size: 14px; color: #6c757d;">{{ request.total_approvals_required|add:request.approvals_received|add:request.rejections_received|stringformat:"+d" }} pending</span>
+        </div>
+    </div>
+    
+    <div style="text-align: center;">
+        <a href="{{ site_url }}{% url 'core:request_detail' request.request_number %}" class="button">
+            📋 View Request Details
+        </a>
+    </div>
+    
+    <div style="text-align: center; margin-top: 15px;">
+        <a href="{{ site_url }}{% url 'core:my_requests' %}" class="button button-secondary">
+            📁 Go to My Requests
+        </a>
+    </div>
+    
+    {% if status == 'rejected' %}
+    <div class="comment-box" style="margin-top: 30px; border-left-color: #dc3545;">
+        <p style="font-size: 14px;">
+            <strong>❓ What can I do next?</strong><br>
+            If you believe this rejection was in error, please contact the approval team or submit a new request with additional information addressing the comments above.
+        </p>
+    </div>
+    {% elif status == 'approved' %}
+    <div class="comment-box" style="margin-top: 30px; border-left-color: #28a745;">
+        <p style="font-size: 14px;">
+            <strong>💰 Payment Processing</strong><br>
+            Your approved request will be processed within 3-5 business days. You will receive a notification once payment has been completed.
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

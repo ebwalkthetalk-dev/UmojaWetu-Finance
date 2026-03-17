@@ -1,0 +1,102 @@
+{% extends 'emails/base_email.html' %}
+
+{% block title %}Action Required - Pending Approval{% endblock %}
+
+{% block header_title %}⚠️ Action Required{% endblock %}
+
+{% block header_subtitle %}A request requires your review and approval{% endblock %}
+
+{% block content %}
+<div class="text-left">
+    <p style="font-size: 18px; margin-bottom: 20px;">Dear <strong>{{ approver_name }}</strong>,</p>
+    
+    <p style="margin-bottom: 25px; color: #2c3e50;">
+        A request has been submitted that requires your attention. Please review the details below and take action.
+    </p>
+    
+    {% if request.priority == 'urgent' %}
+    <div style="background-color: #dc3545; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+        <strong>⚠️ URGENT ACTION REQUIRED</strong> - This request has been marked as urgent
+    </div>
+    {% endif %}
+    
+    <div class="info-box">
+        <h3>📋 Request Details</h3>
+        
+        <div style="margin-bottom: 15px;">
+            <span class="status-badge status-pending">Pending Your Review</span>
+        </div>
+        
+        <div class="info-grid">
+            <div class="info-label">Request #:</div>
+            <div class="info-value"><strong>{{ request.request_number }}</strong></div>
+            
+            <div class="info-label">Title:</div>
+            <div class="info-value">{{ request.title }}</div>
+            
+            <div class="info-label">Requester:</div>
+            <div class="info-value">{{ request.requester_name }}</div>
+            
+            <div class="info-label">Email:</div>
+            <div class="info-value">{{ request.requester_email }}</div>
+            
+            <div class="info-label">Category:</div>
+            <div class="info-value">{{ request.get_category_display }}</div>
+            
+            <div class="info-label">Amount:</div>
+            <div class="info-value amount-highlight">£{{ request.amount|floatformat:2 }}</div>
+            
+            <div class="info-label">Priority:</div>
+            <div class="info-value">
+                <span class="priority-tag priority-{{ request.priority }}">
+                    {{ request.get_priority_display }}
+                </span>
+            </div>
+            
+            <div class="info-label">Submitted:</div>
+            <div class="info-value">{{ request.created_at|date:"F d, Y H:i" }}</div>
+            
+            {% if request.needed_by %}
+            <div class="info-label">Needed By:</div>
+            <div class="info-value">{{ request.needed_by|date:"F d, Y" }}</div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="info-box">
+        <h3>📝 Description</h3>
+        <p style="color: #2c3e50; line-height: 1.6;">{{ request.description }}</p>
+    </div>
+    
+    <div class="info-box" style="border-left-color: #17a2b8;">
+        <h3>📊 Current Progress</h3>
+        <div style="margin-bottom: 10px;">
+            <strong>Approvals:</strong> {{ request.approvals_received }}/{{ request.total_approvals_required }}
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" style="width: {% widthratio request.approvals_received request.total_approvals_required 100 %}%"></div>
+        </div>
+        <p style="font-size: 14px; color: #6c757d; margin-top: 10px;">
+            Minimum required: {{ request.minimum_approvals_required }} approvals
+        </p>
+    </div>
+    
+    <div style="text-align: center;">
+        <a href="{{ site_url }}{% url 'core:process_approval' approval.id %}" class="button">
+            🔍 Review Request Now
+        </a>
+    </div>
+    
+    <div style="text-align: center; margin-top: 15px;">
+        <a href="{{ site_url }}{% url 'core:approver_dashboard' %}" class="button button-secondary">
+            📋 Go to Approver Dashboard
+        </a>
+    </div>
+    
+    <div class="comment-box" style="margin-top: 30px;">
+        <p style="font-size: 14px;">
+            <strong>⏱️ Response Time:</strong> Please review this request at your earliest convenience. Delayed responses may impact the requester's timeline.
+        </p>
+    </div>
+</div>
+{% endblock %}
